@@ -1,0 +1,14 @@
+/logs/
+/.idea/
+*.pyc
+*.csv
+logs
+log
+.vscode
+__pycache__/
+/thesis/
+/figures/
+/dump/
+/conda/
+/visualize.ipynb
+*.pth

@@ -1,0 +1,88 @@
+# DQN with height penalty to prevent bridging/floating
+# Encourages agent to fill from bottom-up instead of creating gaps
+
+seed: 0
+cuda_deterministic: True
+log_interval: 10
+
+env:
+  id: IrregularPacking
+  scheme: ConvexHull
+  rot: True
+  
+  # Dataset
+  irregular_dataset: kitchen
+  irregular_data_path: D:/data
+  
+  # Container
+  container_size: [0.32, 0.32, 0.30]
+  
+  # Discretization
+  resolution_heightmap: 0.01
+  resolution_action: 0.02
+  
+  # Action space
+  k_placement: 200
+  
+  # PointNet
+  num_sample_points: 1024
+  
+  # Rotations
+  irregular_z_rot: 4                   # 4 Z-rotations per face
+  irregular_downfaces: 6               # 6 faces = full 3-axis rotation (24 total)
+                                       # Evals: 200×24=4,800 vs baseline 500×4=2,000
+  irregular_scale: 1.0
+  
+  # Episode
+  num_items: 100
+  
+  # Physics
+  is_render: False
+  use_physics_render: False
+  render_backend: pybullet
+
+train:
+  algo: DQN
+  num_processes: 8
+  num_steps: 10
+  
+  # DQN specific
+  batch_size: 64
+  buffer_size: 100000
+  target_update_freq: 1000
+  double_dqn: True
+  
+  # Checkpoint (save every N epochs, default: 1)
+  checkpoint_interval: 5
+  
+  # Multi-step return
+  n_step: 3
+  
+  # Exploration
+  eps_train: 0.3
+  eps_test: 0.05
+  
+  # Training schedule
+  epoch: 100
+  step_per_epoch: 10000
+  step_per_collect: 80                 # 8 processes × 10 steps
+  update_per_step: 0.25
+  
+  # Reward
+  reward_type: ratio_height
+  gamma: 0.99
+
+opt:
+  optimizer: Adam
+  lr: 6.25e-5
+  eps: 1.5e-4
+  alpha: 0.99
+  lr_decay: False
+
+model:
+  padding_mask: False
+  embed_dim: 128
+  heads: 4
+  num_layers: 3
+  forward_expansion: 2
+  dropout: 0.0
